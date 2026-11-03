@@ -362,7 +362,7 @@ main{position:relative;z-index:3}
     <p class="gate-sys" aria-hidden="true">// saikozx.sys · chargement terminé</p>
     <div class="name-box"><p class="gate-name chrome" aria-hidden="true">saikozx</p></div>
     <button class="gate-btn" id="gateBtn" type="button" aria-label="Entrer sur le portfolio, la musique se lance">[ entrer ]</button>
-    <p class="gate-note" aria-hidden="true">♪ <b>Snow Strippers</b> · Passionate Highs · le son se lance à l'entrée</p>
+    <p class="gate-note" aria-hidden="true">♪ <b>Susumu Hirasawa</b> · Behelit · le son se lance à l'entrée</p>
   </div>
 </div>
 
@@ -474,8 +474,8 @@ main{position:relative;z-index:3}
           <div class="cd" aria-hidden="true"></div>
           <div>
             <p class="kicker">Le son de cette page</p>
-            <h3 class="now-t chrome">Passionate Highs</h3>
-            <p class="now-a">Snow Strippers</p>
+            <h3 class="now-t chrome">Behelit</h3>
+            <p class="now-a">Susumu Hirasawa · Berserk</p>
             <button class="btn" id="nowPlay" type="button">Lecture</button>
             <p class="now-old">Sur mon guns.lol : Night, Blooming Jasmine</p>
           </div>
@@ -514,10 +514,10 @@ main{position:relative;z-index:3}
 
 <div class="player" id="player" role="region" aria-label="Lecteur de musique">
   <button class="pl-play" id="plPlay" type="button" aria-label="Lecture"></button>
-  <div class="pl-meta"><p class="pl-t">Passionate Highs</p><p class="pl-a">Snow Strippers</p></div>
+  <div class="pl-meta"><p class="pl-t">Behelit</p><p class="pl-a">Susumu Hirasawa · Berserk</p></div>
   <div class="pl-prog"><span id="plCur">0:00</span><input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="Position dans le morceau"><span id="plDur">3:19</span></div>
   <canvas class="pl-viz" id="plViz" aria-hidden="true"></canvas>
-  <label class="pl-vol"><span class="sr">Volume</span><input type="range" id="plVol" min="0" max="1" step="0.01" value="0.6"></label>
+  <label class="pl-vol"><span class="sr">Volume</span><input type="range" id="plVol" min="0" max="1" step="0.01" value="0.3"></label>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -735,11 +735,11 @@ heroName.addEventListener('animationend', e => { if (e.animationName === 'shine'
 const shineName = () => { if (!RM.matches && !heroName.classList.contains('shine')) heroName.classList.add('shine'); };
 setInterval(() => { if (!document.hidden && root.classList.contains('entered') && scrollY < innerHeight * .6) shineName(); }, 7000);
 
-/* ================= Son : Passionate Highs ================= */
-const TRACK = { src: 'passionate-highs.mp3', title: 'Passionate Highs', artist: 'Snow Strippers' };
+/* ================= Son : Behelit (Berserk) ================= */
+const TRACK = { src: 'berserk-behelit.mp3', title: 'Behelit', artist: 'Susumu Hirasawa' };
 const Sound = (() => {
   const audio = new Audio(); audio.src = TRACK.src; audio.loop = true; audio.preload = 'metadata';
-  let ctx = null, gain = null, analyser = null, vol = .6, dragging = false, vg = null, vgH = 0;
+  let ctx = null, gain = null, analyser = null, vol = .3, dragging = false, vg = null, vgH = 0;
   const btn = $('#plPlay'), nowBtn = $('#nowPlay'), seek = $('#plSeek'), curEl = $('#plCur'), durEl = $('#plDur'), viz = $('#plViz'), vctx = viz.getContext('2d');
   const I_PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5v15L17.5 10z" fill="currentColor"/></svg>';
   const I_PAUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z" fill="currentColor"/></svg>';
