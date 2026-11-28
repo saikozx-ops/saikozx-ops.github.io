@@ -105,9 +105,15 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 .clock b{color:var(--hi);font-weight:400;font-variant-numeric:tabular-nums}
 
 /* ---------- Héros ---------- */
-.hero{padding-top:4px}
-.fig{font-size:min(22px,calc(100cqw / 32.4));line-height:1.02;white-space:pre;color:var(--hi);min-height:6.12em;margin-bottom:16px}
-.motto{font-size:clamp(17px,4.2cqw,24px);font-weight:700;color:var(--hi);margin-bottom:12px}
+/* Nom en figlet, taille raisonnable, à gauche ; la devise et l'invite à droite */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 30px;align-items:center;padding:22px 22px 20px}
+.fig{grid-row:span 2;font-size:min(12.5px,calc(100cqw / 32.4));line-height:1.02;white-space:pre;color:var(--hi);min-height:6.12em}
+.motto{align-self:end;font-size:clamp(16px,3.4cqw,21px);font-weight:700;color:var(--hi);line-height:1.3}
+.hero>p:last-child{align-self:start}
+@media (max-width:700px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .fig{grid-row:auto;font-size:min(12.5px,calc(100cqw / 32.4));margin-bottom:8px}
+}
 
 /* ---------- Profil façon neofetch ---------- */
 .fetch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
