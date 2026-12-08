@@ -47,16 +47,17 @@ pre{font:inherit}
 .btn::before{content:"[ "} .btn::after{content:" ]"}
 .btn:hover{background:var(--hi);color:#000}
 
-/* ---------- Démarrage façon systemd ---------- */
-.gate{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;padding:24px;overflow:hidden}
+/* ---------- Démarrage façon Arch Linux (noyau, initramfs, systemd, puis tty1) ---------- */
+.gate{position:fixed;inset:0;z-index:100;background:#000;padding:16px 20px;overflow:hidden;cursor:default}
 html:not(.gated) .gate{display:none}
-.gate-in{width:min(780px,100%)}
-.boot{font-size:12.5px;line-height:1.7;white-space:pre-wrap;min-height:13.6em}
+.gate-in{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.boot{flex:1 1 auto;min-height:0;overflow:hidden;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.gate.login .boot{flex:0 0 auto}
+.gate:not(.login) .gate-name,.gate:not(.login) .gate-row{display:none}
 .ok{color:var(--green);font-weight:700}
 .st{color:var(--red);font-weight:700}
-.load{font-size:12.5px;margin-top:10px;white-space:pre;min-height:1.7em}
-.load b{color:var(--hi);font-weight:400}
-.load i{font-style:normal;color:var(--faint)}
+.kt{color:var(--dim)}
+.arch{color:#1793d1;font-weight:700}
 .gate-name{margin:22px 0 18px;font-size:min(21px,calc(92vw / 32));line-height:1.02;white-space:pre;color:var(--hi);min-height:6.2em}
 .gate-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;opacity:0;transition:opacity .3s}
 .gate.ready .gate-row{opacity:1}
@@ -179,6 +180,8 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 .links a:hover .key,.links a:hover .v{background:var(--hi);color:#000}
 
 #line{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+/* Blob tracker : boîtes de suivi en mode « différence », elles inversent ce qu'elles survolent */
+#blobs{position:fixed;inset:0;width:100%;height:100%;z-index:46;pointer-events:none;mix-blend-mode:difference}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--hi);color:#000;font-weight:700;padding:5px 12px;max-width:90vw}
 
 @media (max-width:920px){
@@ -205,7 +208,6 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 <div class="gate" id="gate">
   <div class="gate-in">
     <div class="boot" id="boot" aria-hidden="true"></div>
-    <p class="load" id="load" aria-hidden="true"></p>
     <pre class="gate-name" id="figGate" aria-hidden="true"></pre>
     <div class="gate-row">
       <button class="gate-btn" id="gateBtn" type="button" aria-label="Entrer sur le portfolio, la musique se lance">[ entrer ]</button>
@@ -329,6 +331,7 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 </div>
 
 <canvas id="line" aria-hidden="true"></canvas>
+<canvas id="blobs" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -624,6 +627,140 @@ const Sound = (() => {
   requestAnimationFrame(frame);
 })();
 
+/* ================= Blob tracker : des boîtes de suivi qui verrouillent des éléments de la page ================= */
+(() => {
+  if (RM) return;
+  const cv = $('#blobs');
+  const FINE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const SEL = '.bt, .who-n, .motto, .eye, .fig, .logo, .nf dt, .nf-h, .impni, .tags li, .scr, .g-name, .ach, .mu-t, .spec, .art .n, .links .key, .pl-play, .clock b, .caret';
+  const targets = $$(SEL);
+  const N = innerWidth < 700 ? 5 : 8;
+  const T = Array.from({ length: N }, (_, i) => ({ id: i + 1, x: innerWidth / 2, y: innerHeight / 2, w: 0, h: 0, tx: innerWidth / 2, ty: innerHeight / 2, tw: 0, th: 0, el: null, next: 0, fill: false, ready: false, glitch: 0 }));
+  let mx = 0, my = 0, has = false, gGlitch = 0;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; has = e.pointerType === 'mouse'; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { has = false; });
+  const onScreen = r => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  const LAB = 18; // place réservée à l'étiquette au-dessus de chaque boîte
+  const tbox = t => ({ x: t.tx, y: t.ty, w: t.tw, h: t.th });
+  const elBox = el => { const r = el.getBoundingClientRect(); return { x: r.left - 5, y: r.top - 5, w: r.width + 10, h: r.height + 10, r }; };
+  // Deux boîtes « se touchent » si elles (ou leurs étiquettes) se chevauchent, avec une petite marge
+  const hit = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y - LAB < b.y + b.h + m && b.y - LAB < a.y + a.h + m;
+  function pick(t, now){
+    t.next = now + 1200 + Math.random() * 2800;
+    t.fill = Math.random() < .2;
+    t.el = null; t.ready = true;
+    t.glitch = now + 90 + Math.random() * 110; // petit glitch au moment où la cible est accrochée
+    const others = T.filter(o => o !== t && o.ready).map(tbox);
+    const free = b => others.every(o => !hit(b, o, 14));
+    if (Math.random() < .72){
+      const used = new Set(T.map(o => o.el));
+      const cand = targets.filter(el => { if (used.has(el)) return false; const b = elBox(el); return onScreen(b.r) && free(b); });
+      if (cand.length){ t.el = cand[Math.random() * cand.length | 0]; Object.assign(t, (b => ({ tx: b.x, ty: b.y, tw: b.w, th: b.h }))(elBox(t.el))); return; }
+    }
+    // Sinon, un point libre au hasard, loin des autres boîtes
+    for (let k = 0; k < 24; k++){
+      const s = 18 + Math.random() * 70, b = { w: s * (.7 + Math.random() * .8), h: s };
+      b.x = 8 + Math.random() * Math.max(1, innerWidth - b.w - 16);
+      b.y = LAB + 4 + Math.random() * Math.max(1, innerHeight - b.h - LAB - 12);
+      t.tx = b.x; t.ty = b.y; t.tw = b.w; t.th = b.h;
+      if (free(b)) return;
+    }
+  }
+  const GL = '█▓▒░#%&01<>/\\';
+  const scramble = s => [...s].map(c => c !== ' ' && Math.random() < .45 ? GL[Math.random() * GL.length | 0] : c).join('');
+  const R = (a, b) => a + Math.random() * (b - a);
+  let last = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(64, now - last); last = now;
+    if (document.hidden) return;
+    const { x: g, w, h } = fit(cv);
+    g.clearRect(0, 0, w, h);
+    if (!entered()) return;
+    const a = 1 - Math.exp(-dt / 150), jit = .7 + Sound.bass() * 8;
+    for (const t of T){
+      if (now > t.next) pick(t, now);
+      if (t.el){
+        const b = elBox(t.el);
+        if (onScreen(b.r)){ t.tx = b.x; t.ty = b.y; t.tw = b.w; t.th = b.h; } else t.next = 0;
+      }
+    }
+    // Si deux cibles finissent par se chevaucher, la seconde part chercher ailleurs
+    for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++){
+      if (T[i].ready && T[j].ready && T[j].next > 0 && hit(tbox(T[i]), tbox(T[j]), 0)) T[j].next = 0;
+    }
+    const pts = [];
+    for (const t of T){
+      t.x += (t.tx - t.x) * a; t.y += (t.ty - t.y) * a; t.w += (t.tw - t.w) * a; t.h += (t.th - t.h) * a;
+      if (now > t.glitch && Math.random() < dt * .00022) t.glitch = now + R(45, 120); // glitch spontané, très bref
+      pts.push({ id: t.id, x: t.x + (Math.random() - .5) * jit, y: t.y + (Math.random() - .5) * jit, w: t.w, h: t.h, fill: t.fill, gl: now < t.glitch });
+    }
+    if (FINE && has) pts.push({ id: 0, x: mx - 14, y: my - 14, w: 28, h: 28, cur: true, gl: false });
+    pts.forEach(p => { p.cx = p.x + p.w / 2; p.cy = p.y + p.h / 2; });
+    // Lignes : chaque boîte est reliée à ses deux plus proches voisines
+    const edges = new Set();
+    pts.forEach((p, i) => {
+      pts.map((q, j) => [j, Math.hypot(q.cx - p.cx, q.cy - p.cy)]).filter(([j]) => j !== i).sort((u, v) => u[1] - v[1]).slice(0, 2)
+        .forEach(([j]) => edges.add(i < j ? i + '-' + j : j + '-' + i));
+    });
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = .8; g.beginPath();
+    edges.forEach(e => { const [i, j] = e.split('-').map(Number); g.moveTo(pts[i].cx, pts[i].cy); g.lineTo(pts[j].cx, pts[j].cy); });
+    g.stroke();
+    g.font = '700 10px "JetBrains Mono", monospace'; g.textBaseline = 'alphabetic';
+    for (const p of pts){
+      if (p.w < 3 || p.h < 3) continue;
+      if (p.gl){
+        if (Math.random() < .22) continue;                     // la boîte « saute » une image
+        p.x += R(-14, 14); p.y += R(-2, 2);                    // décalage horizontal brusque
+      }
+      const x0 = p.x, y0 = p.y, x1 = p.x + p.w, y1 = p.y + p.h;
+      g.strokeStyle = '#fff'; g.fillStyle = '#fff';
+      if (p.fill && p.w * p.h > 9000) p.fill = false; // seules les petites boîtes s'inversent en plein
+      if (p.fill) g.fillRect(x0, y0, p.w, p.h);
+      else { g.lineWidth = 1; g.strokeRect(Math.round(x0) + .5, Math.round(y0) + .5, Math.round(p.w), Math.round(p.h)); }
+      // coins renforcés
+      const c = Math.min(9, p.w / 3, p.h / 3);
+      g.lineWidth = 2; g.beginPath();
+      g.moveTo(x0, y0 + c); g.lineTo(x0, y0); g.lineTo(x0 + c, y0);
+      g.moveTo(x1 - c, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + c);
+      g.moveTo(x1, y1 - c); g.lineTo(x1, y1); g.lineTo(x1 - c, y1);
+      g.moveTo(x0 + c, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - c);
+      g.stroke();
+      if (p.gl){
+        // fantôme décalé + fines bandes horizontales, comme un signal qui décroche
+        g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.strokeRect(Math.round(x0 + R(-22, 22)) + .5, Math.round(y0 + R(-3, 3)) + .5, Math.round(p.w), Math.round(p.h));
+        g.setLineDash([]);
+        for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++){
+          const bw = p.w * R(.2, .9);
+          g.fillRect(x0 + R(-12, p.w - bw + 12), y0 + Math.random() * p.h, bw, R(1, 3));
+        }
+      }
+      // croix au centre
+      if (!p.fill){ g.lineWidth = 1; g.beginPath(); g.moveTo(p.cx - 3, p.cy); g.lineTo(p.cx + 3, p.cy); g.moveTo(p.cx, p.cy - 3); g.lineTo(p.cx, p.cy + 3); g.stroke(); }
+      // étiquette : identifiant et coordonnées normalisées (brouillée pendant un glitch)
+      let lab = p.cur ? 'CURSOR ' + Math.round(p.cx) + ',' + Math.round(p.cy) : 'ID' + pad(p.id) + ' ' + (p.cx / w).toFixed(3) + ' ' + (p.cy / h).toFixed(3);
+      if (p.gl) lab = scramble(lab);
+      const lw = g.measureText(lab).width + 6;
+      let ly = y0 - 15; if (ly < 2) ly = y1 + 2;
+      const lx = Math.max(2, Math.min(x0, w - lw - 2));
+      g.fillStyle = '#fff'; g.fillRect(lx, ly, lw, 13);
+      g.fillStyle = '#000'; g.fillText(lab, lx + 3, ly + 10);
+    }
+    // De temps en temps, tout le calque se déchire en bandes décalées pendant quelques images
+    if (now > gGlitch + 400 && Math.random() < dt * .0006) gGlitch = now + R(50, 110);
+    if (now < gGlitch && pts.length){
+      const d = cv.width / w;
+      for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++){
+        const p = pts[Math.random() * pts.length | 0];
+        const sy = Math.max(0, Math.min(h - 2, p.y + Math.random() * p.h)), sh = Math.min(h - sy, R(2, 14));
+        g.drawImage(cv, 0, Math.round(sy * d), cv.width, Math.max(1, Math.round(sh * d)), R(-28, 28), sy, w, sh);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+
 /* ================= Apparition des boîtes ================= */
 const seen = [];
 const reveal = (p, d) => setTimeout(() => { p.classList.add('in'); if (p.id === 'musique') Sound.draw(); }, d);
@@ -636,30 +773,99 @@ if ('IntersectionObserver' in window){
   $$('.box').forEach(p => pio.observe(p));
 } else $$('.box').forEach(p => p.classList.add('in'));
 
-/* ================= Démarrage : messages systemd, une tâche en cours, puis la barre de chargement ================= */
+/* ================= Démarrage façon Arch Linux : noyau, initramfs, systemd [ OK ], puis connexion sur tty1 ================= */
 (() => {
-  const gate = $('#gate'), boot = $('#boot'), load = $('#load'), figGate = $('#figGate'), figHero = $('#figHero');
+  const gate = $('#gate'), boot = $('#boot'), figGate = $('#figGate'), figHero = $('#figHero');
   const OK = '[  <span class="ok">OK</span>  ] ';
-  const before = ['Started Journal Service.', 'Reached target Local File Systems.', 'Started Network Manager.', 'Reached target Network.'];
-  const after = ['Started saikozx.service.', 'Started Getty on tty1.', 'Reached target Multi-User System.'];
+  const KVER = '6.12.4-arch1-1';
+  // Le texte défile comme sur un vrai terminal : quand l'écran est plein, les plus vieilles lignes sortent par le haut
+  const trim = () => { while (boot.scrollHeight > boot.clientHeight + 1 && boot.childElementCount > 1) boot.firstElementChild.remove(); };
+  const add = html => { const d = document.createElement('div'); d.innerHTML = html || '&nbsp;'; boot.appendChild(d); trim(); return d; };
+  const kl = (t, s) => '<span class="kt">[' + t.toFixed(6).padStart(12, ' ') + ']</span> ' + s;
+  const KERN = [
+    [0, 'Linux version ' + KVER + ' (linux@archlinux) (gcc (GCC) 14.2.1, GNU ld (GNU Binutils) 2.43.0) #1 SMP PREEMPT_DYNAMIC'],
+    [0, 'Command line: BOOT_IMAGE=/vmlinuz-linux root=UUID=5e1f0c2a-7b3d-4c11-9a8e-2f6d0b4c9e71 rw'],
+    [0, 'BIOS-provided physical RAM map:'],
+    [0.004127, 'DMI: saikozx paris/Oteria, BIOS 1.0 09/01/2025'],
+    [0.031884, 'tsc: Detected 3593.250 MHz processor'],
+    [0.096512, 'Memory: 16243512K/16707020K available'],
+    [0.187402, 'smpboot: CPU0: AMD Ryzen 7 5800X 8-Core Processor (family: 0x19, model: 0x21, stepping: 0x0)'],
+    [0.241066, 'smp: Brought up 1 node, 16 CPUs'],
+    [0.402115, 'ACPI: Interpreter enabled'],
+    [0.611902, 'PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs"'],
+    [0.873410, 'nvme nvme0: 16/0/0 default/read/poll queues'],
+    [0.912877, ' nvme0n1: p1 p2'],
+    [1.104532, 'usb 1-1: new high-speed USB device number 2 using xhci_hcd'],
+    [1.233019, 'Freeing unused kernel image (initmem) memory: 3420K'],
+    [1.240311, 'Run /init as init process']
+  ];
+  const INIT = [
+    '<b>::</b> running early hook [udev]',
+    'Starting systemd-udevd version 256.8-1-arch',
+    '<b>::</b> running hook [udev]',
+    '<b>::</b> Triggering uevents...',
+    "<b>::</b> performing fsck on '/dev/nvme0n1p2'",
+    '/dev/nvme0n1p2: clean, 412398/3276800 files, 5123456/13107200 blocks',
+    "<b>::</b> mounting '/dev/nvme0n1p2' on real root",
+    '<b>::</b> running cleanup hook [udev]'
+  ];
+  // o = [  OK  ] … ; s = ligne « Starting/Mounting » sans statut, comme systemd
+  const SYS = [
+    ['o', 'Created slice Slice /system/getty.'], ['o', 'Created slice Slice /system/modprobe.'], ['o', 'Created slice User and Session Slice.'],
+    ['o', 'Started Dispatch Password Requests to Console Directory Watch.'], ['o', 'Reached target Local Encrypted Volumes.'],
+    ['o', 'Reached target Path Units.'], ['o', 'Reached target Remote File Systems.'], ['o', 'Reached target Slice Units.'],
+    ['o', 'Listening on Journal Socket.'], ['o', 'Listening on udev Control Socket.'],
+    ['s', 'Mounting Huge Pages File System...'], ['s', 'Starting Journal Service...'], ['s', 'Starting Load Kernel Modules...'],
+    ['o', 'Mounted Huge Pages File System.'], ['o', 'Finished Load Kernel Modules.'], ['o', 'Started Journal Service.'],
+    ['s', 'Starting Flush Journal to Persistent Storage...'], ['o', 'Finished Flush Journal to Persistent Storage.'],
+    ['o', 'Started Rule-based Manager for Device Events and Files.'], ['o', 'Reached target Local File Systems.'],
+    ['s', 'Starting Network Configuration...'], ['o', 'Started Network Configuration.'], ['o', 'Reached target Network.'],
+    ['s', 'Starting saikozx.service...']
+  ];
+  const AFTER = ['Started saikozx.service.', 'Started Getty on tty1.', 'Reached target Login Prompts.', 'Reached target Multi-User System.', 'Reached target Graphical Interface.'];
   // Les trois étoiles rouges qui vont et viennent, comme quand systemd attend une tâche
   const SPIN = ['*     ', '**    ', '***   ', ' ***  ', '  *** ', '   ***', '    **', '     *', '    **', '   ***', '  *** ', ' ***  ', '***   ', '**    '];
-  const add = html => { const d = document.createElement('div'); d.innerHTML = html; boot.appendChild(d); return d; };
-  const N = 30;
-  const bar = p => { const k = Math.round(p * N); load.innerHTML = 'chargement [<b>' + '█'.repeat(k) + '</b><i>' + '░'.repeat(N - k) + '</i>] ' + String(Math.round(p * 100)).padStart(3, ' ') + '%'; };
+  const lastLogin = () => {
+    const d = new Date(Date.now() - 864e5 * (.6 + Math.random()));
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
+    return p.weekday + ' ' + p.month + ' ' + p.day.padStart(2, ' ') + ' ' + p.hour + ':' + p.minute + ':' + p.second;
+  };
   let skip = false;
+  async function type(prefix, text, speed){
+    const d = add(prefix), s = document.createElement('span'), c = document.createElement('span');
+    c.className = 'caret'; d.append(s, c);
+    await wait(260);
+    for (const ch of text){ if (skip) return; s.textContent += ch; await wait(speed + Math.random() * speed); }
+    await wait(180); c.remove();
+  }
+  function tty(){ boot.textContent = ''; gate.classList.add('login'); add(''); add('Arch Linux ' + KVER + ' (tty1)'); add(''); }
   async function run(){
-    if (RM){ [...before, ...after].forEach(t => add(OK + t)); bar(1); figGate.textContent = NAME; gate.classList.add('ready'); return; }
-    for (const t of before){ if (skip) return; add(OK + t); await wait(85); }
-    const job = add('');
-    for (let f = 0; f < 22 && !skip; f++){
-      job.innerHTML = '[<span class="st">' + SPIN[f % SPIN.length] + '</span>] A start job is running for saikozx.service (' + (1 + Math.floor(f / 8)) + 's / 1min 30s)';
-      await wait(70);
+    if (RM){
+      tty(); add('paris login: saikozx'); add('Password: '); add('Last login: ' + lastLogin() + ' on tty1'); add('[saikozx@paris ~]$ startx');
+      figGate.textContent = NAME; gate.classList.add('ready'); return;
     }
-    job.innerHTML = OK + after[0];
-    for (const t of after.slice(1)){ if (skip) return; await wait(85); add(OK + t); }
-    await wait(160);
-    for (let p = 0; p <= 1.0001 && !skip; p += 1 / N){ bar(Math.min(1, p)); await wait(18 + Math.random() * 40); }
+    add(':: Loading Linux linux ...'); await wait(140);
+    add(':: Loading initial ramdisk ...'); await wait(320);
+    for (const [t, s] of KERN){ if (skip) return; add(kl(t, s)); await wait(14 + Math.random() * 26); }
+    for (const s of INIT){ if (skip) return; await wait(40 + Math.random() * 70); add(s); }
+    await wait(180); add(''); add('Welcome to <span class="arch">Arch Linux</span>!'); add(''); await wait(220);
+    for (const [k, s] of SYS){ if (skip) return; add(k === 'o' ? OK + s : '         ' + s); await wait(18 + Math.random() * 55); }
+    const job = add('');
+    for (let f = 0; f < 18 && !skip; f++){
+      job.innerHTML = '[<span class="st">' + SPIN[f % SPIN.length] + '</span>] A start job is running for saikozx.service (' + (1 + Math.floor(f / 9)) + 's / 1min 30s)';
+      await wait(65);
+    }
+    job.innerHTML = OK + AFTER[0];
+    for (const s of AFTER.slice(1)){ if (skip) return; await wait(60 + Math.random() * 60); add(OK + s); }
+    await wait(450); if (skip) return;
+    // getty efface l'écran et affiche l'invite de connexion
+    tty();
+    await type('paris login: ', 'saikozx', 55); if (skip) return;
+    const pw = add('Password: '), c = document.createElement('span'); c.className = 'caret'; pw.append(c);
+    await wait(700); c.remove(); if (skip) return;
+    add('Last login: ' + lastLogin() + ' on tty1');
+    await type('[saikozx@paris ~]$ ', 'startx', 70); if (skip) return;
+    await wait(150);
     decrypt(figGate, NAME, 700, () => gate.classList.add('ready'));
   }
   run();
@@ -682,6 +888,8 @@ if ('IntersectionObserver' in window){
     e.preventDefault(); enter();
   }
   $('#gateBtn').addEventListener('click', enter);
+  // Un clic ou un tap n'importe où passe le démarrage (le bouton n'apparaît qu'à la fin)
+  gate.addEventListener('click', enter);
   document.addEventListener('keydown', onKey, true);
 })();
 
