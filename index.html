@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="saikozx — étudiant en cybersécurité à Oteria, Paris. Projets, jeux, musique et liens.">
+<meta name="description" content="saikozx — étudiant en cybersécurité à Oteria, Paris. Projets, skills, musique et liens.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="saikozx">
@@ -22,7 +22,7 @@
 :root{
   color-scheme: dark;
   --ink:#e4e4e4; --hi:#fff; --dim:#8a8a8a; --faint:#4d4d4d; --box:#4a4a4a;
-  --green:#8ae234; --red:#ef2929; --blue:#729fcf;
+  --green:#8ae234; --red:#ef2929; --blue:#729fcf; --acid:#c8ff00; --elec:#2b2bff;
   --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -53,17 +53,14 @@ html:not(.gated) .gate{display:none}
 .gate-in{height:100%;display:flex;flex-direction:column;overflow:hidden}
 .boot{flex:1 1 auto;min-height:0;overflow:hidden;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .gate.login .boot{flex:0 0 auto}
-.gate:not(.login) .gate-name,.gate:not(.login) .gate-row{display:none}
-.ok{color:var(--green);font-weight:700}
-.st{color:var(--red);font-weight:700}
+.boot{color:#aaa}
+.ok{color:#55ff55;font-weight:700}
+.st{color:#aa0000}
+.stb{color:#ff5555;font-weight:700}
+.sel{background:#aaa;color:#000}
+.boot.grub{line-height:1.18}
 .kt{color:var(--dim)}
 .arch{color:#1793d1;font-weight:700}
-.gate-name{margin:22px 0 18px;font-size:min(21px,calc(92vw / 32));line-height:1.02;white-space:pre;color:var(--hi);min-height:6.2em}
-.gate-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;opacity:0;transition:opacity .3s}
-.gate.ready .gate-row{opacity:1}
-.gate-btn{font:inherit;font-size:15px;font-weight:800;color:#000;background:var(--hi);border:1px solid var(--hi);padding:7px 18px;cursor:pointer}
-.gate-btn:hover,.gate-btn:focus-visible{background:#000;color:var(--hi)}
-.gate-note{font-size:12px;color:var(--dim)}
 .gate.off{animation:crtOff .6s cubic-bezier(.6,0,.4,1) forwards}
 @keyframes crtOff{0%{transform:none;filter:brightness(1)}45%{transform:scale(1,.004);filter:brightness(4)}100%{transform:scale(0,.004);filter:brightness(6);opacity:0}}
 
@@ -135,13 +132,14 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 /* ---------- Projets ---------- */
 .impni{font-size:min(15px,calc(100cqw / 21.5));line-height:1.02;white-space:pre;color:var(--hi);margin:8px 0 12px}
 .kick{color:var(--dim)}
+.proj{margin-top:18px;border-top:1px dashed var(--box);padding-top:14px}
 .tags{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:8px;color:var(--dim)}
 .tags li::before{content:"■ ";color:var(--hi)}
 .enc{margin-top:16px;border-top:1px dashed var(--box);padding-top:12px}
 .enc li{display:flex;gap:14px;flex-wrap:wrap}
 .scr{color:var(--faint);letter-spacing:.05em;white-space:pre}
 
-/* ---------- Jeux, en arbre ---------- */
+/* ---------- Skills, en arbre ---------- */
 .tree-root{color:var(--blue);font-weight:700}
 .tree li{position:relative;padding-left:4ch}
 .tree li::before{content:"├── ";position:absolute;left:0;top:0;color:var(--faint)}
@@ -151,9 +149,6 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 .g-name{font-size:13px;font-weight:800;color:var(--hi);display:inline}
 .ach{margin-left:10px;color:#000;background:var(--hi);font-weight:700;padding:0 5px;white-space:nowrap}
 .g-meta{color:var(--dim)}
-.g-d{color:#cfcfcf}
-.g-d i{color:var(--dim)}
-.glinks{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px}
 
 /* ---------- Musique ---------- */
 .mu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
@@ -208,11 +203,7 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
 <div class="gate" id="gate">
   <div class="gate-in">
     <div class="boot" id="boot" aria-hidden="true"></div>
-    <pre class="gate-name" id="figGate" aria-hidden="true"></pre>
-    <div class="gate-row">
-      <button class="gate-btn" id="gateBtn" type="button" aria-label="Entrer sur le portfolio, la musique se lance">[ entrer ]</button>
-      <p class="gate-note">♪ Susumu Hirasawa · Behelit</p>
-    </div>
+    <button class="sr" id="gateBtn" type="button">Entrer sur le portfolio (la musique se lance)</button>
   </div>
 </div>
 
@@ -224,7 +215,7 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
       <p class="who-s">Cybersécu @ Oteria · Paris</p>
     </div>
     <nav class="nav" aria-label="Sections">
-      <a href="#profil">profil</a><a href="#projets">projets</a><a href="#gaming">gaming</a><a href="#musique">musique</a><a href="#liens">liens</a>
+      <a href="#profil">profil</a><a href="#projets">projets</a><a href="#skills">skills</a><a href="#musique">musique</a><a href="#liens">liens</a>
     </nav>
     <div class="player" role="region" aria-label="Lecteur de musique">
       <div class="pl-head"><button class="pl-play" id="plPlay" type="button" aria-label="Lecture">▶</button><span class="pl-t"><b>Behelit</b> <span class="dim">· Susumu Hirasawa</span></span></div>
@@ -255,7 +246,7 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
             <dt>Spé</dt><dd>Cybersécurité</dd>
             <dt>Ville</dt><dd>Paris</dd>
             <dt>Projet</dt><dd>Impni</dd>
-            <dt>Jeux</dt><dd>DOOM, Elden Ring, ULTRAKILL</dd>
+            <dt>Skills</dt><dd>Python, GitHub, Linux, Cisco, anglais C1</dd>
             <dt>Manga</dt><dd>Berserk</dd>
             <dt>Outil</dt><dd>bettercap</dd>
             <dt>Son</dt><dd>Behelit · Susumu Hirasawa</dd>
@@ -266,7 +257,7 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
           </div>
         </div>
       </div>
-      <p class="bio">Étudiant en cybersécurité à Oteria, basé à Paris. Entre deux cours, je monte mes propres projets, comme Impni. Le reste du temps, je découpe des démons sur DOOM et ULTRAKILL. Elden Ring, je l'ai fini niveau 1, en slip, avec un gourdin. Manga de chevet : Berserk.</p>
+      <p class="bio">Étudiant en cybersécurité à Oteria, basé à Paris. Entre deux cours, je monte mes propres projets, comme Impni. Manga de chevet : Berserk.</p>
     </section>
 
     <section class="box" id="projets" aria-labelledby="h-projets">
@@ -276,24 +267,28 @@ main{display:flex;flex-direction:column;gap:30px;min-width:0}
       <pre class="impni" id="figImpni" aria-hidden="true"></pre>
       <p>Estimer le prix de l'immobilier tertiaire : bureaux, commerces, entrepôts.</p>
       <ul class="tags"><li>Estimation de prix</li><li>Immobilier d'entreprise</li></ul>
+      <div class="proj">
+        <p class="kick">Projet perso</p>
+        <h3 class="sr">ipv8</h3>
+        <pre class="impni" id="figIpv8" aria-hidden="true"></pre>
+        <p class="dim">Description à venir.</p>
+      </div>
       <ul class="enc" id="enc">
         <li><span class="scr" aria-hidden="true">▓▒░▓▒░▓▒░▓▒░</span><span><b>Fichier chiffré</b> <span class="dim">· prochain projet, bientôt</span></span></li>
         <li><span class="scr" aria-hidden="true">░▒▓░▒▓░▒▓░▒▓</span><span><b>Fichier chiffré</b> <span class="dim">· la suite arrive sur GitHub</span></span></li>
       </ul>
     </section>
 
-    <section class="box" id="gaming" aria-labelledby="h-gaming">
-      <h2 class="bt" id="h-gaming">gaming</h2>
-      <p class="tree-root" aria-hidden="true">jeux/</p>
+    <section class="box" id="skills" aria-labelledby="h-skills">
+      <h2 class="bt" id="h-skills">skills</h2>
+      <p class="tree-root" aria-hidden="true">skills/</p>
       <ul class="tree">
-        <li><h3 class="g-name">DOOM</h3><span class="ach">difficulté max · 0 mort</span><p class="g-meta">FPS · id Software</p><p class="g-d"><i>Rip and tear.</i> Fini dans la difficulté la plus haute, sans mourir une seule fois.</p></li>
-        <li><h3 class="g-name">Elden Ring</h3><span class="ach">niveau 1</span><p class="g-meta">Action-RPG · FromSoftware</p><p class="g-d"><i>Lève-toi, Sans-éclat.</i> Fini au niveau 1, en slip, avec un gourdin.</p></li>
-        <li><h3 class="g-name">ULTRAKILL</h3><span class="ach">fini</span><p class="g-meta">FPS rétro · New Blood</p><p class="g-d"><i>Le sang est le carburant.</i> Jeu terminé. Le rang P partout, pas encore.</p></li>
+        <li><h3 class="g-name">Python</h3><p class="g-meta">Langage</p></li>
+        <li><h3 class="g-name">GitHub</h3><p class="g-meta">Outil</p></li>
+        <li><h3 class="g-name">Gérer un serveur Linux</h3><p class="g-meta">Système</p></li>
+        <li><h3 class="g-name">Mise en place switch Cisco</h3><p class="g-meta">Réseau</p></li>
+        <li><h3 class="g-name">Anglais</h3><span class="ach">C1</span><p class="g-meta">Langue</p></li>
       </ul>
-      <p class="glinks">
-        <a class="btn" href="https://steamcommunity.com/id/saikozx" target="_blank" rel="noopener">Steam · niveau 7 · 19 jeux ↗</a>
-        <a class="btn" href="https://namemc.com/Zhuanxu22" target="_blank" rel="noopener">Minecraft · Zhuanxu22 ↗</a>
-      </p>
     </section>
 
     <section class="box" id="musique" aria-labelledby="h-musique">
@@ -366,7 +361,9 @@ const FIG = {
   X: ['██╗  ██╗', '╚██╗██╔╝', ' ╚███╔╝ ', ' ██╔██╗ ', '██╔╝ ██╗', '╚═╝  ╚═╝'],
   M: ['███╗   ███╗', '████╗ ████║', '██╔████╔██║', '██║╚██╔╝██║', '██║ ╚═╝ ██║', '╚═╝     ╚═╝'],
   P: ['██████╗ ', '██╔══██╗', '██████╔╝', '██╔═══╝ ', '██║     ', '╚═╝     '],
-  N: ['███╗   ██╗', '████╗  ██║', '██╔██╗ ██║', '██║╚██╗██║', '██║ ╚████║', '╚═╝  ╚═══╝']
+  N: ['███╗   ██╗', '████╗  ██║', '██╔██╗ ██║', '██║╚██╗██║', '██║ ╚████║', '╚═╝  ╚═══╝'],
+  V: ['██╗   ██╗', '██║   ██║', '██║   ██║', '╚██╗ ██╔╝', ' ╚████╔╝ ', '  ╚═══╝  '],
+  8: [' █████╗ ', '██╔══██╗', '╚█████╔╝', '██╔══██╗', '╚█████╔╝', ' ╚════╝ ']
 };
 const figlet = word => [0, 1, 2, 3, 4, 5].map(r => [...word].map(ch => FIG[ch][r]).join('')).join('\n');
 const NAME = figlet('SAIKOZX');
@@ -387,6 +384,7 @@ function decrypt(pre, text, ms, done){
   })(t0);
 }
 $('#figImpni').textContent = figlet('IMPNI');
+$('#figIpv8').textContent = figlet('IPV8');
 
 /* ================= Heure de Paris ================= */
 const fParis = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
@@ -457,7 +455,13 @@ const Sound = (() => {
     btn.textContent = p ? '❚❚' : '▶'; btn.setAttribute('aria-label', p ? 'Pause' : 'Lecture');
     nowBtn.textContent = p ? 'pause' : 'lecture';
   }
-  function play(){ ensure(); if (ctx && ctx.state !== 'running') ctx.resume(); audio.play().catch(() => sync()); }
+  function unlock(){
+    ensure(); if (ctx && ctx.state !== 'running') ctx.resume();
+    audio.muted = true;
+    audio.play().then(() => { if (!want){ audio.pause(); audio.currentTime = 0; } audio.muted = false; }).catch(() => { audio.muted = false; });
+  }
+  let want = false;
+  function play(){ want = true; audio.muted = false; ensure(); if (ctx && ctx.state !== 'running') ctx.resume(); audio.play().catch(() => sync()); }
   function toggle(){ playing() ? audio.pause() : play(); }
   audio.addEventListener('play', () => { sync(); requestAnimationFrame(loop); });
   audio.addEventListener('pause', () => { sync(); draw(); });
@@ -496,7 +500,7 @@ const Sound = (() => {
   addEventListener('resize', () => { charW = 0; draw(); });
   sync();
   const bass = () => { if (!analyser || !playing()) return 0; return (bins[1] + bins[2] + bins[3] + bins[4]) / 1020; };
-  return { play, toggle, bass, draw };
+  return { play, unlock, toggle, bass, draw };
 })();
 
 /* ================= Étoile chromée en ASCII (logo du profil) ================= */
@@ -634,9 +638,9 @@ const Sound = (() => {
   const FINE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const SEL = '.bt, .who-n, .motto, .eye, .fig, .logo, .nf dt, .nf-h, .impni, .tags li, .scr, .g-name, .ach, .mu-t, .spec, .art .n, .links .key, .pl-play, .clock b, .caret';
   const targets = $$(SEL);
-  const N = innerWidth < 700 ? 5 : 8;
-  const T = Array.from({ length: N }, (_, i) => ({ id: i + 1, x: innerWidth / 2, y: innerHeight / 2, w: 0, h: 0, tx: innerWidth / 2, ty: innerHeight / 2, tw: 0, th: 0, el: null, next: 0, fill: false, ready: false, glitch: 0 }));
-  let mx = 0, my = 0, has = false, gGlitch = 0;
+  const N = 3;
+  const T = Array.from({ length: N }, (_, i) => ({ id: i + 1, x: innerWidth / 2, y: innerHeight / 2, w: 0, h: 0, tx: innerWidth / 2, ty: innerHeight / 2, tw: 0, th: 0, el: null, next: 0, fill: false, ready: false }));
+  let mx = 0, my = 0, has = false;
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; has = e.pointerType === 'mouse'; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { has = false; });
   const onScreen = r => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
@@ -649,13 +653,12 @@ const Sound = (() => {
     t.next = now + 1200 + Math.random() * 2800;
     t.fill = Math.random() < .2;
     t.el = null; t.ready = true;
-    t.glitch = now + 90 + Math.random() * 110; // petit glitch au moment où la cible est accrochée
     const others = T.filter(o => o !== t && o.ready).map(tbox);
     const free = b => others.every(o => !hit(b, o, 14));
     if (Math.random() < .72){
       const used = new Set(T.map(o => o.el));
       const cand = targets.filter(el => { if (used.has(el)) return false; const b = elBox(el); return onScreen(b.r) && free(b); });
-      if (cand.length){ t.el = cand[Math.random() * cand.length | 0]; Object.assign(t, (b => ({ tx: b.x, ty: b.y, tw: b.w, th: b.h }))(elBox(t.el))); return; }
+      if (cand.length){ t.el = cand[Math.random() * cand.length | 0]; const b = elBox(t.el); t.tx = b.x; t.ty = b.y; t.tw = b.w; t.th = b.h; return; }
     }
     // Sinon, un point libre au hasard, loin des autres boîtes
     for (let k = 0; k < 24; k++){
@@ -666,9 +669,6 @@ const Sound = (() => {
       if (free(b)) return;
     }
   }
-  const GL = '█▓▒░#%&01<>/\\';
-  const scramble = s => [...s].map(c => c !== ' ' && Math.random() < .45 ? GL[Math.random() * GL.length | 0] : c).join('');
-  const R = (a, b) => a + Math.random() * (b - a);
   let last = performance.now();
   function frame(now){
     requestAnimationFrame(frame);
@@ -692,10 +692,9 @@ const Sound = (() => {
     const pts = [];
     for (const t of T){
       t.x += (t.tx - t.x) * a; t.y += (t.ty - t.y) * a; t.w += (t.tw - t.w) * a; t.h += (t.th - t.h) * a;
-      if (now > t.glitch && Math.random() < dt * .00022) t.glitch = now + R(45, 120); // glitch spontané, très bref
-      pts.push({ id: t.id, x: t.x + (Math.random() - .5) * jit, y: t.y + (Math.random() - .5) * jit, w: t.w, h: t.h, fill: t.fill, gl: now < t.glitch });
+      pts.push({ id: t.id, x: t.x + (Math.random() - .5) * jit, y: t.y + (Math.random() - .5) * jit, w: t.w, h: t.h, fill: t.fill });
     }
-    if (FINE && has) pts.push({ id: 0, x: mx - 14, y: my - 14, w: 28, h: 28, cur: true, gl: false });
+    if (FINE && has) pts.push({ id: 0, x: mx - 14, y: my - 14, w: 28, h: 28, cur: true });
     pts.forEach(p => { p.cx = p.x + p.w / 2; p.cy = p.y + p.h / 2; });
     // Lignes : chaque boîte est reliée à ses deux plus proches voisines
     const edges = new Set();
@@ -709,10 +708,6 @@ const Sound = (() => {
     g.font = '700 10px "JetBrains Mono", monospace'; g.textBaseline = 'alphabetic';
     for (const p of pts){
       if (p.w < 3 || p.h < 3) continue;
-      if (p.gl){
-        if (Math.random() < .22) continue;                     // la boîte « saute » une image
-        p.x += R(-14, 14); p.y += R(-2, 2);                    // décalage horizontal brusque
-      }
       const x0 = p.x, y0 = p.y, x1 = p.x + p.w, y1 = p.y + p.h;
       g.strokeStyle = '#fff'; g.fillStyle = '#fff';
       if (p.fill && p.w * p.h > 9000) p.fill = false; // seules les petites boîtes s'inversent en plein
@@ -726,36 +721,15 @@ const Sound = (() => {
       g.moveTo(x1, y1 - c); g.lineTo(x1, y1); g.lineTo(x1 - c, y1);
       g.moveTo(x0 + c, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - c);
       g.stroke();
-      if (p.gl){
-        // fantôme décalé + fines bandes horizontales, comme un signal qui décroche
-        g.lineWidth = 1; g.setLineDash([3, 3]);
-        g.strokeRect(Math.round(x0 + R(-22, 22)) + .5, Math.round(y0 + R(-3, 3)) + .5, Math.round(p.w), Math.round(p.h));
-        g.setLineDash([]);
-        for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++){
-          const bw = p.w * R(.2, .9);
-          g.fillRect(x0 + R(-12, p.w - bw + 12), y0 + Math.random() * p.h, bw, R(1, 3));
-        }
-      }
       // croix au centre
       if (!p.fill){ g.lineWidth = 1; g.beginPath(); g.moveTo(p.cx - 3, p.cy); g.lineTo(p.cx + 3, p.cy); g.moveTo(p.cx, p.cy - 3); g.lineTo(p.cx, p.cy + 3); g.stroke(); }
-      // étiquette : identifiant et coordonnées normalisées (brouillée pendant un glitch)
-      let lab = p.cur ? 'CURSOR ' + Math.round(p.cx) + ',' + Math.round(p.cy) : 'ID' + pad(p.id) + ' ' + (p.cx / w).toFixed(3) + ' ' + (p.cy / h).toFixed(3);
-      if (p.gl) lab = scramble(lab);
+      // étiquette : identifiant et coordonnées normalisées
+      const lab = p.cur ? 'CURSOR ' + Math.round(p.cx) + ',' + Math.round(p.cy) : 'ID' + pad(p.id) + ' ' + (p.cx / w).toFixed(3) + ' ' + (p.cy / h).toFixed(3);
       const lw = g.measureText(lab).width + 6;
       let ly = y0 - 15; if (ly < 2) ly = y1 + 2;
       const lx = Math.max(2, Math.min(x0, w - lw - 2));
       g.fillStyle = '#fff'; g.fillRect(lx, ly, lw, 13);
       g.fillStyle = '#000'; g.fillText(lab, lx + 3, ly + 10);
-    }
-    // De temps en temps, tout le calque se déchire en bandes décalées pendant quelques images
-    if (now > gGlitch + 400 && Math.random() < dt * .0006) gGlitch = now + R(50, 110);
-    if (now < gGlitch && pts.length){
-      const d = cv.width / w;
-      for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++){
-        const p = pts[Math.random() * pts.length | 0];
-        const sy = Math.max(0, Math.min(h - 2, p.y + Math.random() * p.h)), sh = Math.min(h - sy, R(2, 14));
-        g.drawImage(cv, 0, Math.round(sy * d), cv.width, Math.max(1, Math.round(sh * d)), R(-28, 28), sy, w, sh);
-      }
     }
   }
   requestAnimationFrame(frame);
@@ -773,64 +747,100 @@ if ('IntersectionObserver' in window){
   $$('.box').forEach(p => pio.observe(p));
 } else $$('.box').forEach(p => p.classList.add('in'));
 
-/* ================= Démarrage façon Arch Linux : noyau, initramfs, systemd [ OK ], puis connexion sur tty1 ================= */
+/* ================= Démarrage façon Arch Linux, au plus près du vrai :
+   menu GRUB, chargement du noyau, initramfs systemd, switch root, systemd [  OK  ], puis connexion sur tty1 ================= */
 (() => {
-  const gate = $('#gate'), boot = $('#boot'), figGate = $('#figGate'), figHero = $('#figHero');
-  const OK = '[  <span class="ok">OK</span>  ] ';
-  const KVER = '6.12.4-arch1-1';
+  const gate = $('#gate'), boot = $('#boot'), figHero = $('#figHero');
+  const OK = '[  <span class="ok">OK</span>  ] ', ST = '         ';
+  const KVER = '7.3.7-arch1-1', UUID = '5e1f0c2a-7b3d-4c11-9a8e-2f6d0b4c9e71';
   // Le texte défile comme sur un vrai terminal : quand l'écran est plein, les plus vieilles lignes sortent par le haut
   const trim = () => { while (boot.scrollHeight > boot.clientHeight + 1 && boot.childElementCount > 1) boot.firstElementChild.remove(); };
   const add = html => { const d = document.createElement('div'); d.innerHTML = html || '&nbsp;'; boot.appendChild(d); trim(); return d; };
-  const kl = (t, s) => '<span class="kt">[' + t.toFixed(6).padStart(12, ' ') + ']</span> ' + s;
+  const line = s => s[0] === '+' ? OK + s.slice(1) : s[0] === '-' ? ST + s.slice(1) : s;
+  // Avec loglevel=3 (réglage par défaut d'Arch), le noyau n'affiche que ses erreurs : ici les classiques erreurs ACPI du BIOS
   const KERN = [
-    [0, 'Linux version ' + KVER + ' (linux@archlinux) (gcc (GCC) 14.2.1, GNU ld (GNU Binutils) 2.43.0) #1 SMP PREEMPT_DYNAMIC'],
-    [0, 'Command line: BOOT_IMAGE=/vmlinuz-linux root=UUID=5e1f0c2a-7b3d-4c11-9a8e-2f6d0b4c9e71 rw'],
-    [0, 'BIOS-provided physical RAM map:'],
-    [0.004127, 'DMI: saikozx paris/Oteria, BIOS 1.0 09/01/2025'],
-    [0.031884, 'tsc: Detected 3593.250 MHz processor'],
-    [0.096512, 'Memory: 16243512K/16707020K available'],
-    [0.187402, 'smpboot: CPU0: AMD Ryzen 7 5800X 8-Core Processor (family: 0x19, model: 0x21, stepping: 0x0)'],
-    [0.241066, 'smp: Brought up 1 node, 16 CPUs'],
-    [0.402115, 'ACPI: Interpreter enabled'],
-    [0.611902, 'PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs"'],
-    [0.873410, 'nvme nvme0: 16/0/0 default/read/poll queues'],
-    [0.912877, ' nvme0n1: p1 p2'],
-    [1.104532, 'usb 1-1: new high-speed USB device number 2 using xhci_hcd'],
-    [1.233019, 'Freeing unused kernel image (initmem) memory: 3420K'],
-    [1.240311, 'Run /init as init process']
+    '<span class="kt">[    0.281734]</span> ACPI BIOS Error (bug): Could not resolve symbol [\\_SB.PCI0.GPP0.SWUS], AE_NOT_FOUND (20250807/dswload2-162)',
+    '<span class="kt">[    0.281759]</span> ACPI Error: AE_NOT_FOUND, During name lookup/catalog (20250807/psobject-220)'
   ];
-  const INIT = [
-    '<b>::</b> running early hook [udev]',
-    'Starting systemd-udevd version 256.8-1-arch',
-    '<b>::</b> running hook [udev]',
-    '<b>::</b> Triggering uevents...',
-    "<b>::</b> performing fsck on '/dev/nvme0n1p2'",
+  // + = [  OK  ] …   - = ligne « Starting/Mounting » sans statut
+  const INITRD = [
+    '+Reached target Initrd /usr File System.', '+Reached target Local File Systems.', '+Reached target Path Units.',
+    '+Reached target Slice Units.', '+Reached target Swaps.', '+Reached target Timer Units.',
+    '+Listening on Journal Socket (/dev/log).', '+Listening on Journal Sockets.', '+Listening on udev Control Socket.',
+    '+Listening on udev Kernel Socket.', '+Reached target Socket Units.',
+    '-Starting Create List of Static Device Nodes...', '-Starting Journal Service...', '-Starting Load Kernel Modules...',
+    '-Starting Create Static Device Nodes in /dev...', '+Finished Create List of Static Device Nodes.', '+Finished Load Kernel Modules.',
+    '+Finished Create Static Device Nodes in /dev.', '+Started Journal Service.',
+    '-Starting Rule-based Manager for Device Events and Files...', '+Started Rule-based Manager for Device Events and Files.',
+    '-Starting Coldplug All udev Devices...', '+Finished Coldplug All udev Devices.', '+Reached target System Initialization.',
+    '+Reached target Basic System.', '+Found device /dev/disk/by-uuid/' + UUID + '.', '+Reached target Initrd Root Device.',
+    '-Starting File System Check on /dev/disk/by-uuid/' + UUID + '...',
     '/dev/nvme0n1p2: clean, 412398/3276800 files, 5123456/13107200 blocks',
-    "<b>::</b> mounting '/dev/nvme0n1p2' on real root",
-    '<b>::</b> running cleanup hook [udev]'
+    '+Finished File System Check on /dev/disk/by-uuid/' + UUID + '.',
+    '-Mounting /sysroot...', '+Mounted /sysroot.', '+Reached target Initrd Root File System.',
+    '-Starting Mountpoints Configured in the Real Root...', '+Finished Mountpoints Configured in the Real Root.',
+    '+Reached target Initrd File Systems.', '+Reached target Initrd Default Target.',
+    '-Starting Cleanup udev Database...', '+Finished Cleanup udev Database.', '+Reached target Switch Root.', '-Starting Switch Root...'
   ];
-  // o = [  OK  ] … ; s = ligne « Starting/Mounting » sans statut, comme systemd
   const SYS = [
-    ['o', 'Created slice Slice /system/getty.'], ['o', 'Created slice Slice /system/modprobe.'], ['o', 'Created slice User and Session Slice.'],
-    ['o', 'Started Dispatch Password Requests to Console Directory Watch.'], ['o', 'Reached target Local Encrypted Volumes.'],
-    ['o', 'Reached target Path Units.'], ['o', 'Reached target Remote File Systems.'], ['o', 'Reached target Slice Units.'],
-    ['o', 'Listening on Journal Socket.'], ['o', 'Listening on udev Control Socket.'],
-    ['s', 'Mounting Huge Pages File System...'], ['s', 'Starting Journal Service...'], ['s', 'Starting Load Kernel Modules...'],
-    ['o', 'Mounted Huge Pages File System.'], ['o', 'Finished Load Kernel Modules.'], ['o', 'Started Journal Service.'],
-    ['s', 'Starting Flush Journal to Persistent Storage...'], ['o', 'Finished Flush Journal to Persistent Storage.'],
-    ['o', 'Started Rule-based Manager for Device Events and Files.'], ['o', 'Reached target Local File Systems.'],
-    ['s', 'Starting Network Configuration...'], ['o', 'Started Network Configuration.'], ['o', 'Reached target Network.'],
-    ['s', 'Starting saikozx.service...']
+    '+Created slice Slice /system/getty.', '+Created slice Slice /system/modprobe.', '+Created slice User and Session Slice.',
+    '+Started Dispatch Password Requests to Console Directory Watch.', '+Started Forward Password Requests to Wall Directory Watch.',
+    '+Set up automount Arbitrary Executable File Formats File System Automount Point.',
+    '+Reached target Local Encrypted Volumes.', '+Reached target Local Integrity Protected Volumes.', '+Reached target Path Units.',
+    '+Reached target Remote File Systems.', '+Reached target Slice Units.', '+Reached target Swaps.', '+Reached target Local Verity Protected Volumes.',
+    '+Listening on Device-mapper event daemon FIFOs.', '+Listening on Process Core Dump Socket.', '+Listening on Journal Socket (/dev/log).',
+    '+Listening on Journal Sockets.', '+Listening on udev Control Socket.', '+Listening on udev Kernel Socket.',
+    '-Mounting Huge Pages File System...', '-Mounting POSIX Message Queue File System...', '-Mounting Kernel Debug File System...',
+    '-Mounting Kernel Trace File System...', '-Starting Create List of Static Device Nodes...', '-Starting Load Kernel Module configfs...',
+    '-Starting Load Kernel Module drm...', '-Starting Load Kernel Module fuse...', '-Starting Journal Service...', '-Starting Load Kernel Modules...',
+    '-Starting Remount Root and Kernel File Systems...', '-Starting Apply Kernel Variables...', '-Starting Coldplug All udev Devices...',
+    '+Mounted Huge Pages File System.', '+Mounted POSIX Message Queue File System.', '+Mounted Kernel Debug File System.',
+    '+Mounted Kernel Trace File System.', '+Finished Create List of Static Device Nodes.', '+Finished Load Kernel Module configfs.',
+    '+Finished Load Kernel Module drm.', '+Finished Load Kernel Module fuse.', '+Finished Load Kernel Modules.',
+    '+Finished Remount Root and Kernel File Systems.', '+Finished Apply Kernel Variables.', '+Started Journal Service.',
+    '-Starting Flush Journal to Persistent Storage...', '-Starting Create Static Device Nodes in /dev...',
+    '+Finished Flush Journal to Persistent Storage.', '+Finished Create Static Device Nodes in /dev.',
+    '+Reached target Preparation for Local File Systems.', '-Starting Rule-based Manager for Device Events and Files...',
+    '+Started Rule-based Manager for Device Events and Files.', '+Finished Coldplug All udev Devices.',
+    '+Found device /dev/disk/by-uuid/3A1F-9C2E.', '-Mounting /boot...', '+Mounted /boot.', '+Reached target Local File Systems.',
+    '-Starting Create Volatile Files and Directories...', '+Finished Create Volatile Files and Directories.',
+    '-Starting Network Time Synchronization...', '-Starting Record System Boot/Shutdown in UTMP...',
+    '+Started Network Time Synchronization.', '+Reached target System Time Set.', '+Finished Record System Boot/Shutdown in UTMP.',
+    '+Reached target System Initialization.', '+Started Daily Cleanup of Temporary Directories.', '+Reached target Timer Units.',
+    '+Listening on D-Bus System Message Bus Socket.', '+Reached target Socket Units.', '+Reached target Basic System.',
+    '-Starting D-Bus System Message Bus...', '-Starting User Login Management...', '-Starting Network Manager...',
+    '+Started D-Bus System Message Bus.', '+Started User Login Management.', '+Started Network Manager.', '+Reached target Network.',
+    '-Starting Permit User Sessions...', '-Starting saikozx.service...', '+Finished Permit User Sessions.'
   ];
-  const AFTER = ['Started saikozx.service.', 'Started Getty on tty1.', 'Reached target Login Prompts.', 'Reached target Multi-User System.', 'Reached target Graphical Interface.'];
-  // Les trois étoiles rouges qui vont et viennent, comme quand systemd attend une tâche
-  const SPIN = ['*     ', '**    ', '***   ', ' ***  ', '  *** ', '   ***', '    **', '     *', '    **', '   ***', '  *** ', ' ***  ', '***   ', '**    '];
+  const AFTER = ['+Started saikozx.service.', '+Started Getty on tty1.', '+Reached target Login Prompts.', '+Reached target Multi-User System.', '+Reached target Graphical Interface.'];
+  // Le « cylon » de systemd : trois étoiles rouges qui vont et viennent, celle du milieu plus vive
+  const cylon = p => { let s = ''; for (let i = 0; i < 6; i++){ const k = i - p + 2; s += k === 1 ? '<span class="stb">*</span>' : k === 0 || k === 2 ? '<span class="st">*</span>' : ' '; } return s; };
+  const CYL = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1];
   const lastLogin = () => {
     const d = new Date(Date.now() - 864e5 * (.6 + Math.random()));
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
     return p.weekday + ' ' + p.month + ' ' + p.day.padStart(2, ' ') + ' ' + p.hour + ':' + p.minute + ':' + p.second;
   };
-  let skip = false;
+  // Menu GRUB, dessiné à la largeur de l'écran ; il attend Entrée (pas de compte à rebours)
+  const ENTRIES = ['Arch Linux', 'Advanced options for Arch Linux', 'UEFI Firmware Settings'];
+  let sel = 0;
+  function grub(){
+    const m = document.createElement('span'); m.textContent = 'M'.repeat(40); m.style.visibility = 'hidden'; boot.appendChild(m);
+    const cw = m.getBoundingClientRect().width / 40 || 7.5; m.remove();
+    const W = Math.max(40, Math.floor(boot.clientWidth / cw) - 1), inner = W - 3;
+    // GRUB coupe son texte d'aide à la largeur du cadre
+    const wrap = (t, ind) => { const out = []; let cur = ''; for (const w of t.split(' ')){ if ((cur + ' ' + w).trim().length > W - ind - 2){ out.push(' '.repeat(ind) + cur); cur = w; } else cur = (cur + ' ' + w).trim(); } out.push(' '.repeat(ind) + cur); return out; };
+    const row = (t, on) => ' │' + (on ? '<span class="sel">' + t.padEnd(inner - 1) + '</span>' : t.padEnd(inner - 1)) + '│';
+    const title = 'GNU GRUB  version 2.16';
+    const L = ['', ' '.repeat(Math.max(0, (W - title.length) >> 1)) + title, '',
+      ' ┌' + '─'.repeat(inner - 1) + '┐', ...ENTRIES.map((e, i) => row((i === sel ? '*' : ' ') + e, i === sel)),
+      ...Array(8).fill(row('')), ' └' + '─'.repeat(inner - 1) + '┘', '',
+      ...wrap('Use the ↑ and ↓ keys to select which entry is highlighted.', 6),
+      ...wrap("Press enter to boot the selected OS, `e' to edit the commands before booting or `c' for a command-line.", 6)];
+    boot.classList.add('grub');
+    boot.innerHTML = L.map(l => '<div>' + (l || '&nbsp;') + '</div>').join('');
+  }
+  let skip = false, phase = 'grub', bootAt = 0;
   async function type(prefix, text, speed){
     const d = add(prefix), s = document.createElement('span'), c = document.createElement('span');
     c.className = 'caret'; d.append(s, c);
@@ -838,40 +848,53 @@ if ('IntersectionObserver' in window){
     for (const ch of text){ if (skip) return; s.textContent += ch; await wait(speed + Math.random() * speed); }
     await wait(180); c.remove();
   }
+  async function burst(list, lo, hi){
+    for (const s of list){ if (skip) return; add(line(s)); await wait(lo + Math.random() * (hi - lo)); if (Math.random() < .06) await wait(120 + Math.random() * 200); }
+  }
+  // agetty efface l'écran et affiche /etc/issue (« Arch Linux \r (\l) ») puis l'invite de connexion
   function tty(){ boot.textContent = ''; gate.classList.add('login'); add(''); add('Arch Linux ' + KVER + ' (tty1)'); add(''); }
   async function run(){
-    if (RM){
-      tty(); add('paris login: saikozx'); add('Password: '); add('Last login: ' + lastLogin() + ' on tty1'); add('[saikozx@paris ~]$ startx');
-      figGate.textContent = NAME; gate.classList.add('ready'); return;
-    }
-    add(':: Loading Linux linux ...'); await wait(140);
-    add(':: Loading initial ramdisk ...'); await wait(320);
-    for (const [t, s] of KERN){ if (skip) return; add(kl(t, s)); await wait(14 + Math.random() * 26); }
-    for (const s of INIT){ if (skip) return; await wait(40 + Math.random() * 70); add(s); }
-    await wait(180); add(''); add('Welcome to <span class="arch">Arch Linux</span>!'); add(''); await wait(220);
-    for (const [k, s] of SYS){ if (skip) return; add(k === 'o' ? OK + s : '         ' + s); await wait(18 + Math.random() * 55); }
+    boot.textContent = ''; boot.classList.remove('grub');
+    add('Loading Linux linux ...'); await wait(380);
+    add('Loading initial ramdisk ...'); await wait(820); if (skip) return;
+    // le noyau prend la main sur l'affichage : l'écran repart d'en haut
+    boot.textContent = '';
+    for (const s of KERN){ add(s); await wait(40); }
+    await wait(260);
+    await burst(INITRD, 8, 34); if (skip) return;
+    await wait(300);
+    add(''); add('Welcome to <span class="arch">Arch Linux</span>!'); add(''); await wait(180);
+    await burst(SYS, 6, 30); if (skip) return;
     const job = add('');
-    for (let f = 0; f < 18 && !skip; f++){
-      job.innerHTML = '[<span class="st">' + SPIN[f % SPIN.length] + '</span>] A start job is running for saikozx.service (' + (1 + Math.floor(f / 9)) + 's / 1min 30s)';
-      await wait(65);
+    for (let f = 0; f < 20 && !skip; f++){
+      job.innerHTML = '[' + cylon(CYL[f % CYL.length]) + '] A start job is running for saikozx.service (' + (1 + Math.floor(f / 10)) + 's / 1min 30s)';
+      await wait(100);
     }
-    job.innerHTML = OK + AFTER[0];
-    for (const s of AFTER.slice(1)){ if (skip) return; await wait(60 + Math.random() * 60); add(OK + s); }
-    await wait(450); if (skip) return;
-    // getty efface l'écran et affiche l'invite de connexion
+    job.innerHTML = line(AFTER[0]);
+    await burst(AFTER.slice(1), 20, 60); if (skip) return;
+    await wait(500); if (skip) return;
     tty();
     await type('paris login: ', 'saikozx', 55); if (skip) return;
     const pw = add('Password: '), c = document.createElement('span'); c.className = 'caret'; pw.append(c);
     await wait(700); c.remove(); if (skip) return;
     add('Last login: ' + lastLogin() + ' on tty1');
     await type('[saikozx@paris ~]$ ', 'startx', 70); if (skip) return;
-    await wait(150);
-    decrypt(figGate, NAME, 700, () => gate.classList.add('ready'));
+    // startx : on passe directement sur le portfolio
+    await wait(300);
+    enter();
   }
-  run();
+  grub();
+  addEventListener('resize', () => { if (phase === 'grub') grub(); });
+  // Entrée dans GRUB : le son est débloqué tout de suite (geste de l'utilisateur), il se lancera à l'arrivée sur le portfolio
+  function start(){
+    if (phase !== 'grub') return;
+    phase = 'boot'; bootAt = performance.now();
+    Sound.unlock();
+    if (RM) enter(); else run();
+  }
   let done = false;
   function enter(){
-    if (done) return; done = true; skip = true;
+    if (done) return; done = true; skip = true; phase = 'done';
     Sound.play();
     document.removeEventListener('keydown', onKey, true);
     const finish = () => {
@@ -884,12 +907,19 @@ if ('IntersectionObserver' in window){
     if (RM) finish(); else { gate.classList.add('off'); setTimeout(finish, 560); }
   }
   function onKey(e){
-    if (['Tab', 'Shift', 'Escape', 'Alt', 'Control', 'Meta'].includes(e.key)) return;
-    e.preventDefault(); enter();
+    if (['Tab', 'Shift', 'Alt', 'Control', 'Meta'].includes(e.key)) return;
+    if (phase === 'grub'){
+      // ↑ / ↓ déplacent la sélection comme dans le vrai GRUB, Entrée démarre
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : ENTRIES.length - 1)) % ENTRIES.length; grub(); }
+      else if (e.key === 'Enter'){ e.preventDefault(); start(); }
+      return;
+    }
+    // Pendant le démarrage, une touche passe directement au portfolio (pas juste après Entrée, pour éviter un double appui)
+    if (performance.now() - bootAt > 800){ e.preventDefault(); enter(); }
   }
-  $('#gateBtn').addEventListener('click', enter);
-  // Un clic ou un tap n'importe où passe le démarrage (le bouton n'apparaît qu'à la fin)
-  gate.addEventListener('click', enter);
+  // Sur téléphone, toucher l'écran fait office d'Entrée dans GRUB, puis passe le démarrage
+  gate.addEventListener('click', () => { if (phase === 'grub') start(); else if (performance.now() - bootAt > 800) enter(); });
+  $('#gateBtn').addEventListener('click', e => { e.stopPropagation(); enter(); });
   document.addEventListener('keydown', onKey, true);
 })();
 
@@ -908,7 +938,7 @@ if ('IntersectionObserver' in window){
 addEventListener('keydown', e => {
   if (!entered() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input, textarea, select, [role=slider]')) return;
-  const ids = ['top', 'profil', 'projets', 'gaming', 'musique', 'liens'];
+  const ids = ['top', 'profil', 'projets', 'skills', 'musique', 'liens'];
   if (/^[0-5]$/.test(e.key)){ e.preventDefault(); document.getElementById(ids[+e.key]).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }
   else if (e.key === 'm' || e.key === 'M'){ e.preventDefault(); Sound.toggle(); }
 });
