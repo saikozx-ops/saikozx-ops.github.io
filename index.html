@@ -677,7 +677,7 @@ const Sound = (() => {
     const { x: g, w, h } = fit(cv);
     g.clearRect(0, 0, w, h);
     if (!entered()) return;
-    const a = 1 - Math.exp(-dt / 150), jit = .7 + Sound.bass() * 8;
+    const a = 1 - Math.exp(-dt / 150);
     for (const t of T){
       if (now > t.next) pick(t, now);
       if (t.el){
@@ -692,7 +692,7 @@ const Sound = (() => {
     const pts = [];
     for (const t of T){
       t.x += (t.tx - t.x) * a; t.y += (t.ty - t.y) * a; t.w += (t.tw - t.w) * a; t.h += (t.th - t.h) * a;
-      pts.push({ id: t.id, x: t.x + (Math.random() - .5) * jit, y: t.y + (Math.random() - .5) * jit, w: t.w, h: t.h, fill: t.fill });
+      pts.push({ id: t.id, x: t.x, y: t.y, w: t.w, h: t.h, fill: t.fill });
     }
     if (FINE && has) pts.push({ id: 0, x: mx - 14, y: my - 14, w: 28, h: 28, cur: true });
     pts.forEach(p => { p.cx = p.x + p.w / 2; p.cy = p.y + p.h / 2; });
